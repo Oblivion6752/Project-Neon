@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- EDIT: the title shows in the browser tab and in search results -->
+<title>Alex Morgan – Designer and developer</title>
+<meta name="description" content="Alex Morgan designs and builds bold, fast, animated websites.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07051a;
+    --panel: rgba(255, 255, 255, 0.06);
+    --edge: rgba(255, 255, 255, 0.16);
+    --text: #f3f1ff;
+    --muted: #a9a4cc;
+    --pink: #ff2e93;
+    --cyan: #00e5ff;
+    --violet: #8a3dff;
+    --font: "Syne", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 1.1rem;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 4px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 1.5rem; }
+
+  /* 3D background canvas */
+  #bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -2; }
+  .glow {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(60vmax 40vmax at 85% 10%, rgba(138, 61, 255, 0.28), transparent 60%),
+      radial-gradient(50vmax 40vmax at 5% 90%, rgba(255, 46, 147, 0.18), transparent 60%);
+  }
+
+  /* Header */
+  header { position: fixed; top: 0; left: 0; right: 0; z-index: 10; padding: 1.1rem 0;
+    background: linear-gradient(var(--bg), transparent); }
+  header .wrap { display: flex; justify-content: space-between; align-items: center; }
+  .logo { font-weight: 800; font-size: 1.25rem; text-decoration: none; letter-spacing: -0.02em; }
+  .logo b { color: var(--pink); }
+  nav { display: flex; gap: 1.6rem; }
+  nav a { text-decoration: none; color: var(--muted); transition: color 0.2s; }
+  nav a:hover { color: var(--cyan); }
+
+  /* Hero */
+  .hero { min-height: 100vh; display: flex; align-items: center; perspective: 900px; }
+  .hero h1 {
+    margin: 0 0 1.5rem;
+    font-size: clamp(3rem, 10.5vw, 8rem);
+    line-height: 0.95;
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    transform-style: preserve-3d;
+  }
+  .hero h1 span {
+    display: inline-block;
+    margin-right: 0.22em;
+    opacity: 0;
+    transform-origin: 50% 100%;
+    animation: flipIn 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    animation-delay: calc(var(--i) * 0.14s + 0.2s);
+  }
+  .hero h1 span.glowtext {
+    background: linear-gradient(100deg, var(--pink), var(--violet), var(--cyan), var(--pink));
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: flipIn 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards, shimmer 6s linear infinite;
+    animation-delay: calc(var(--i) * 0.14s + 0.2s), 0s;
+  }
+  @keyframes flipIn {
+    from { opacity: 0; transform: rotateX(-100deg) translateY(30px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes shimmer { to { background-position: 300% 0; } }
+  .hero p { max-width: 34rem; color: var(--muted); margin: 0 0 2.2rem; font-size: 1.2rem; }
+  .btns { display: flex; flex-wrap: wrap; gap: 1rem; }
+  .button {
+    display: inline-block; padding: 0.95rem 1.8rem; border-radius: 999px;
+    font-weight: 700; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .button.main {
+    background: linear-gradient(100deg, var(--pink), var(--violet));
+    box-shadow: 0 0 0 rgba(255, 46, 147, 0);
+  }
+  .button.main:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 10px 40px rgba(255, 46, 147, 0.55); }
+  .button.ghost { border: 1.5px solid var(--edge); background: var(--panel); backdrop-filter: blur(8px); }
+  .button.ghost:hover { border-color: var(--cyan); color: var(--cyan); transform: translateY(-3px); }
+  .scrollcue { position: absolute; bottom: 1.5rem; left: 50%; translate: -50% 0; color: var(--muted); font-size: 0.9rem; }
+  .scrollcue::after {
+    content: ""; display: block; width: 2px; height: 36px; margin: 0.5rem auto 0;
+    background: linear-gradient(var(--cyan), transparent); animation: drip 1.8s ease-in-out infinite;
+  }
+  @keyframes drip { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+
+  /* Marquee */
+  .marquee { overflow: hidden; transform: skewY(-3deg); margin: 3rem 0 5rem;
+    border-block: 1px solid var(--edge); background: rgba(255, 255, 255, 0.04); backdrop-filter: blur(6px); }
+  .track { display: flex; width: max-content; animation: slide 26s linear infinite; }
+  .track span { padding: 1rem 2rem; font-size: 1.8rem; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+  .track span:nth-child(even) { color: transparent; -webkit-text-stroke: 1.5px var(--cyan); }
+  @keyframes slide { to { transform: translateX(-50%); } }
+
+  section { padding: 4rem 0; }
+  h2 { margin: 0 0 2.5rem; font-size: clamp(2rem, 6vw, 3.6rem); letter-spacing: -0.04em; line-height: 1; }
+
+  /* 3D tilt cards */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1.6rem; perspective: 1100px; }
+  .card {
+    --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%;
+    position: relative; min-height: 300px; padding: 1.8rem; border-radius: 22px;
+    background: var(--panel); border: 1px solid var(--edge); backdrop-filter: blur(12px);
+    display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden;
+    transform: rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform 0.15s ease-out, border-color 0.3s;
+    transform-style: preserve-3d;
+  }
+  .card:hover { border-color: var(--cyan); }
+  .card::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.3s;
+    background: radial-gradient(260px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.2), transparent 60%);
+  }
+  .card:hover::before { opacity: 1; }
+  .orb {
+    position: absolute; top: 1.6rem; right: 1.6rem; width: 84px; height: 84px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fff, var(--c1) 35%, var(--c2) 100%);
+    box-shadow: 0 0 50px var(--c1); transform: translateZ(60px); animation: bob 4s ease-in-out infinite;
+  }
+  @keyframes bob { 50% { translate: 0 -10px; } }
+  .card h3 { margin: 0 0 0.4rem; font-size: 1.7rem; letter-spacing: -0.03em; transform: translateZ(40px); }
+  .card p { margin: 0; color: var(--muted); transform: translateZ(25px); }
+  .year { position: absolute; top: 1.7rem; left: 1.8rem; color: var(--muted); font-weight: 700; }
+
+  /* 3D rotating cube */
+  .about { display: grid; grid-template-columns: 1.2fr 1fr; gap: 3rem; align-items: center; }
+  .about p { margin: 0 0 1.2rem; color: var(--muted); max-width: 34rem; }
+  .stage { height: 340px; display: grid; place-items: center; perspective: 900px; }
+  .cube { position: relative; width: 190px; height: 190px; transform-style: preserve-3d; animation: spin 18s linear infinite; }
+  .stage:hover .cube { animation-play-state: paused; }
+  .face {
+    position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; font-size: 1.5rem;
+    border: 1.5px solid var(--cyan); background: rgba(0, 229, 255, 0.08);
+    box-shadow: inset 0 0 40px rgba(0, 229, 255, 0.25), 0 0 24px rgba(0, 229, 255, 0.25);
+    backdrop-filter: blur(3px);
+  }
+  .face:nth-child(1) { transform: translateZ(95px); }
+  .face:nth-child(2) { transform: rotateY(180deg) translateZ(95px); border-color: var(--pink); box-shadow: inset 0 0 40px rgba(255, 46, 147, 0.3), 0 0 24px rgba(255, 46, 147, 0.25); background: rgba(255, 46, 147, 0.08); }
+  .face:nth-child(3) { transform: rotateY(90deg) translateZ(95px); border-color: var(--violet); background: rgba(138, 61, 255, 0.12); }
+  .face:nth-child(4) { transform: rotateY(-90deg) translateZ(95px); }
+  .face:nth-child(5) { transform: rotateX(90deg) translateZ(95px); border-color: var(--pink); background: rgba(255, 46, 147, 0.08); }
+  .face:nth-child(6) { transform: rotateX(-90deg) translateZ(95px); border-color: var(--violet); background: rgba(138, 61, 255, 0.12); }
+  @keyframes spin { from { transform: rotateX(-20deg) rotateY(0); } to { transform: rotateX(-20deg) rotateY(360deg); } }
+
+  /* Contact */
+  .contact { text-align: center; padding: 6rem 0 7rem; perspective: 800px; }
+  .contact a.email {
+    display: inline-block; font-size: clamp(1.8rem, 7vw, 4.6rem); font-weight: 800; letter-spacing: -0.04em;
+    text-decoration: none; transition: transform 0.3s, text-shadow 0.3s;
+    background: linear-gradient(100deg, var(--cyan), var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .contact a.email:hover { transform: rotateX(14deg) scale(1.05); filter: drop-shadow(0 12px 30px rgba(255, 46, 147, 0.5)); }
+  footer { border-top: 1px solid var(--edge); padding: 1.5rem 0; color: var(--muted); font-size: 0.95rem; text-align: center; }
+
+  /* Scroll reveal (3D flip up) */
+  .reveal { opacity: 0; transform: perspective(800px) rotateX(24deg) translateY(50px); transition: opacity 0.8s, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 760px) {
+    nav { gap: 1rem; font-size: 0.95rem; }
+    .about { grid-template-columns: 1fr; }
+    .stage { height: 280px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .hero h1 span, .track, .cube, .orb, .scrollcue::after { animation: none !important; opacity: 1; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="glow" aria-hidden="true"></div>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top">Alex<b>.</b>Morgan</a>
+    <nav aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <!-- EDIT: your main headline (keep the span tags and the --i numbers) -->
+      <h1>
+        <span style="--i:0">Websites</span>
+        <span style="--i:1">that</span>
+        <span style="--i:2">feel</span>
+        <span class="glowtext" style="--i:3">alive.</span>
+      </h1>
+      <!-- EDIT: one or two sentences about what you do -->
+      <p>I’m Alex, a designer and developer. I build bold, fast, animated sites that people remember.</p>
+      <div class="btns">
+        <a class="button main" href="#work">See my work</a>
+        <a class="button ghost" href="#contact">Get in touch</a>
+      </div>
+    </div>
+    <div class="scrollcue">Scroll</div>
+  </div>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="track" id="track"></div>
+  </div>
+
+  <section id="work">
+    <div class="wrap">
+      <h2 class="reveal">Selected work</h2>
+      <!-- EDIT: copy, change or delete any card below -->
+      <div class="cards">
+        <article class="card reveal" style="--c1:#ff2e93;--c2:#8a3dff">
+          <span class="year">2026</span><div class="orb"></div>
+          <h3>Harbour Bakery</h3>
+          <p>Online menu and ordering for a neighbourhood bakery.</p>
+        </article>
+        <article class="card reveal" style="--c1:#00e5ff;--c2:#2d5bff">
+          <span class="year">2025</span><div class="orb"></div>
+          <h3>Northside Cycles</h3>
+          <p>A phone-first booking site for a bike repair shop.</p>
+        </article>
+        <article class="card reveal" style="--c1:#b6ff3d;--c2:#00a37a">
+          <span class="year">2025</span><div class="orb"></div>
+          <h3>Fern &amp; Co.</h3>
+          <p>Brand refresh and portfolio for an interior designer.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap about">
+      <div class="reveal">
+        <h2>About</h2>
+        <!-- EDIT: tell people who you are -->
+        <p>I’ve been building websites for six years. I like big ideas, clean code and pages that load quickly.</p>
+        <p>Away from the screen you’ll find me out on a bike or trying a new recipe.</p>
+      </div>
+      <div class="stage" aria-hidden="true">
+        <!-- EDIT: the six words on the spinning cube -->
+        <div class="cube">
+          <div class="face">Design</div>
+          <div class="face">Code</div>
+          <div class="face">Motion</div>
+          <div class="face">Brand</div>
+          <div class="face">Web</div>
+          <div class="face">Launch</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="wrap reveal">
+      <h2>Let’s build something</h2>
+      <!-- EDIT: replace with your real email address in both places -->
+      <a class="email" href="mailto:hello@example.com">hello@example.com</a>
+    </div>
+  </section>
+</main>
+
+<footer>© 2026 Alex Morgan</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* Marquee: build the repeating word strip */
+  var words = ["Design", "Code", "Motion", "Brand", "Web", "3D", "Launch"];
+  var strip = "";
+  for (var r = 0; r < 4; r++) {
+    for (var i = 0; i < words.length; i++) { strip += "<span>" + words[i] + "</span>"; }
+  }
+  document.getElementById("track").innerHTML = strip;
+
+  /* Scroll reveal */
+  var items = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.15 });
+    items.forEach(function (el, n) { el.style.transitionDelay = (n % 3) * 0.12 + "s"; io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
+
+  /* 3D tilt on cards */
+  document.querySelectorAll(".card").forEach(function (card) {
+    card.addEventListener("pointermove", function (e) {
+      if (reduce) { return; }
+      var b = card.getBoundingClientRect();
+      var x = (e.clientX - b.left) / b.width;
+      var y = (e.clientY - b.top) / b.height;
+      card.style.setProperty("--ry", (x - 0.5) * 22 + "deg");
+      card.style.setProperty("--rx", (0.5 - y) * 22 + "deg");
+      card.style.setProperty("--mx", x * 100 + "%");
+      card.style.setProperty("--my", y * 100 + "%");
+    });
+    card.addEventListener("pointerleave", function () {
+      card.style.setProperty("--rx", "0deg");
+      card.style.setProperty("--ry", "0deg");
+    });
+  });
+
+  /* Three.js background: glowing knot, inner crystal and star field */
+  if (!window.THREE) { return; }
+  var canvas = document.getElementById("bg");
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+  } catch (err) { return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(55, 1, 0.1, 100);
+  camera.position.z = 7;
+
+  var hero = new THREE.Group();
+  scene.add(hero);
+
+  var knot = new THREE.Mesh(
+    new THREE.TorusKnotGeometry(1.5, 0.42, 180, 24),
+    new THREE.MeshBasicMaterial({ color: 0x00e5ff, wireframe: true, transparent: true, opacity: 0.55 })
+  );
+  var crystal = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(0.95, 1),
+    new THREE.MeshBasicMaterial({ color: 0xff2e93, wireframe: true, transparent: true, opacity: 0.9 })
+  );
+  var ring = new THREE.Mesh(
+    new THREE.TorusGeometry(2.8, 0.015, 8, 120),
+    new THREE.MeshBasicMaterial({ color: 0x8a3dff })
+  );
+  ring.rotation.x = Math.PI / 2.4;
+  hero.add(knot, crystal, ring);
+
+  var count = 1800;
+  var pos = new Float32Array(count * 3);
+  for (var p = 0; p < count; p++) {
+    var radius = 4 + Math.random() * 14;
+    var theta = Math.random() * Math.PI * 2;
+    var phi = Math.acos(2 * Math.random() - 1);
+    pos[p * 3] = radius * Math.sin(phi) * Math.cos(theta);
+    pos[p * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
+    pos[p * 3 + 2] = radius * Math.cos(phi);
+  }
+  var starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  var stars = new THREE.Points(starGeo, new THREE.PointsMaterial({
+    color: 0xffffff, size: 0.035, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false
+  }));
+  scene.add(stars);
+
+  var mouse = { x: 0, y: 0 }, smooth = { x: 0, y: 0 };
+  window.addEventListener("pointermove", function (e) {
+    mouse.x = e.clientX / window.innerWidth - 0.5;
+    mouse.y = e.clientY / window.innerHeight - 0.5;
+  });
+
+  function resize() {
+    var w = window.innerWidth, h = window.innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    hero.position.x = w > 760 ? 2.6 : 0;
+    hero.scale.setScalar(w > 760 ? 1 : 0.7);
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  var clock = new THREE.Clock();
+  function frame() {
+    var t = clock.getElapsedTime();
+    var max = Math.max(1, document.body.scrollHeight - window.innerHeight);
+    var prog = window.scrollY / max;
+
+    smooth.x += (mouse.x - smooth.x) * 0.05;
+    smooth.y += (mouse.y - smooth.y) * 0.05;
+
+    knot.rotation.x = t * 0.25 + prog * 5;
+    knot.rotation.y = t * 0.35 + prog * 6;
+    crystal.rotation.x = -t * 0.6;
+    crystal.rotation.y = t * 0.5;
+    crystal.scale.setScalar(1 + Math.sin(t * 2) * 0.08);
+    ring.rotation.z = t * 0.4;
+    hero.position.y = Math.sin(t * 0.8) * 0.15 - prog * 2.5;
+    hero.rotation.y = smooth.x * 0.9;
+    hero.rotation.x = smooth.y * 0.6;
+
+    stars.rotation.y = t * 0.02 + prog * 1.2;
+    camera.position.x = smooth.x * 0.8;
+    camera.position.y = -smooth.y * 0.5;
+    camera.position.z = 7 + prog * 2.5;
+    camera.lookAt(0, 0, 0);
+
+    renderer.render(scene, camera);
+    if (!reduce) { requestAnimationFrame(frame); }
+  }
+  frame();
+  if (reduce) { window.addEventListener("scroll", frame, { passive: true }); }
+})();
+</script>
+</body>
+</html>
